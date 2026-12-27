@@ -1,0 +1,6 @@
+{
+  "brief": "Export every order from a PostgreSQL table in batches of 500, without skipping or repeating a row. The table does not change while the export runs. The id column is a unique integer. Bulk imports give many orders the same created_at value. Neither column is ever null.",
+  "draft": "Run the first batch without the WHERE clause. After each batch, pass the created_at of its last row as the cursor for the next one. Stop when a batch returns no rows.\n\nSELECT id, created_at, total\nFROM orders\nWHERE created_at > :cursor\nORDER BY created_at\nLIMIT 500;",
+  "mode": "critique",
+  "max_rounds": 3
+}

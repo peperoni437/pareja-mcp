@@ -1,0 +1,6 @@
+include scripts/zipapp_build.py
+include README.es.md CONTRIBUTING.md SECURITY.md CHANGELOG.md
+recursive-include docs *.html *.md
+recursive-include examples *.py *.md *.json
+recursive-include tests *.py
+global-exclude *.py[cod] .DS_Store

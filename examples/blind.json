@@ -1,0 +1,6 @@
+{
+  "brief": "A worker takes one job at a time from a queue and writes the result to a database. On each deployment the worker receives SIGTERM and is killed 30 seconds later. A job takes up to 20 seconds. The queue redelivers any job that is not acknowledged within 60 seconds. Propose a shutdown sequence that loses no job and applies each result once.",
+  "draft": "On SIGTERM, stop taking jobs and finish the current one. Write the result and the job ID in one database transaction, with a unique constraint on the job ID. Acknowledge the job after the commit, then exit. If a redelivered job violates the constraint, discard the new result and acknowledge the job.",
+  "mode": "blind",
+  "max_rounds": 3
+}

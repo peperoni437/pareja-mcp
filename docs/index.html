@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="An offline Pareja MCP walkthrough. Compare a blind proposal, a decision with an open objection and approval of one exact revision.">
+  <link rel="icon" href="data:,">
+  <title>Pareja MCP · Review walkthrough</title>
+  <style>
+    :root {
+      --paper: #f5f6ef;
+      --ink: #172f2c;
+      --muted: #516661;
+      --line: #d7ded4;
+      --strong: #006755;
+      --lime: #d1f6a0;
+      --dark: #102e2e;
+      --white: #fff;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --code: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 16px/1.5 var(--font);
+      background: var(--paper);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, a { color: inherit; -webkit-tap-highlight-color: transparent; }
+    button {
+      font: inherit;
+      border: 0;
+      cursor: pointer;
+      background: transparent;
+      min-height: 44px;
+      padding: 0;
+    }
+    button:focus-visible, a:focus-visible, #heading:focus-visible {
+      outline: 3px solid #1c52c3;
+      outline-offset: 4px;
+    }
+    [hidden] { display: none !important; }
+    :where(h1, h2, p, pre, blockquote) { margin: 0; }
+    code, pre, .mono { font-family: var(--code); }
+    svg { vertical-align: middle; flex-shrink: 0; }
+    .wrap { max-width: 1152px; margin: auto; padding: 0 32px; }
+    .row { display: flex; align-items: center; gap: 12px; }
+    .spread { justify-content: space-between; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    header { min-height: 78px; border-bottom: 1px solid var(--line); }
+    .brand { gap: 9px; }
+    .brand b { font-size: 24px; letter-spacing: -.05em; }
+    .brand span { color: var(--muted); font: 12px var(--code); }
+    .local {
+      margin-left: 9px;
+      border-left: 1px solid #c5cdc3;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .language {
+      display: flex;
+      align-items: center;
+      padding: 3px;
+      border: 1px solid #c1ccc1;
+      border-radius: 12px;
+      background: #e8ede4;
+    }
+    .language button {
+      min-width: 43px;
+      min-height: 36px;
+      font-size: 13px;
+      font-weight: 650;
+      border-radius: 9px;
+    }
+    .language [aria-pressed=true] {
+      color: var(--white);
+      background: var(--ink);
+    }
+    .github {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      gap: 5px;
+      margin-left: 8px;
+      text-decoration: none;
+      font-weight: 650;
+      font-size: 14px;
+    }
+    .github:hover { text-decoration: underline; text-underline-offset: .25em; }
+    main { padding: clamp(24px, 3.2vw, 46px) 0 34px; }
+    .eyebrow {
+      text-transform: uppercase;
+      font: 650 12px/1.4 var(--code);
+      color: var(--strong);
+      letter-spacing: .075em;
+    }
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--strong);
+      margin-right: 9px;
+    }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 26px; }
+    .hero h1 {
+      font: 500 clamp(35px, 4.1vw, 60px)/1.07 Georgia, "Times New Roman", serif;
+      letter-spacing: -.047em;
+      text-wrap: balance;
+    }
+    .intro {
+      grid-column: 1/-1;
+      color: var(--muted);
+      font-size: clamp(15px, 1.4vw, 17px);
+      margin-top: 5px;
+      max-width: 940px;
+      text-wrap: pretty;
+    }
+    .intro code {
+      font-size: .88em;
+      font-weight: 600;
+      color: var(--ink);
+      background: #e6ebdf;
+      border-radius: 4px;
+      padding: 2px 5px;
+    }
+    .reset {
+      grid-column: 2;
+      grid-row: 1/3;
+      align-self: end;
+      font-size: 14px;
+      font-weight: 600;
+      gap: 7px;
+      border-radius: 10px;
+      padding: 0 14px;
+      border: 1px solid #c9d2c7;
+    }
+    .reset:hover, .jump button:hover, .steps button:hover {
+      background: #e9f2e7;
+      color: var(--strong);
+    }
+    .board {
+      margin-top: 25px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 12px 32px rgba(34, 57, 46, .045), 0 2px 4px rgba(34, 57, 46, .025);
+      padding: 0 23px;
+      scroll-margin: 10px;
+    }
+    .steps { display: flex; align-items: center; gap: 12px; padding: 13px 0; }
+    .steps button {
+      font-size: 14px;
+      line-height: 1.25;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 10px;
+      text-align: left;
+      border-radius: 12px;
+      color: var(--muted);
+    }
+    .steps button[aria-current] { color: var(--strong); background: #ecf5e7; }
+    .steps button span:first-child {
+      display: grid;
+      place-items: center;
+      font: 600 13px var(--code);
+      width: 27px;
+      height: 27px;
+      flex: 0 0 27px;
+      border-radius: 50%;
+      border: 1px solid #c3cdc2;
+    }
+    .steps [aria-current] span:first-child {
+      background: var(--strong);
+      color: white;
+      border-color: var(--strong);
+    }
+    .steps .done span:first-child { color: var(--strong); border-color: var(--strong); }
+    .steps i { height: 1px; background: var(--line); flex: 1; }
+    .steps .done + i { background: #74a699; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+      gap: clamp(22px, 3vw, 44px);
+      padding-bottom: 23px;
+    }
+    .source {
+      color: #eef9f4;
+      background: var(--dark);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding-bottom: 15px;
+    }
+    .source-head {
+      background: #1b3d3c;
+      border-bottom: 1px solid #335453;
+      font: 13px var(--code);
+      padding: 14px 21px;
+    }
+    .source-head .row { gap: 9px; }
+    .version {
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--lime);
+      color: #14332b;
+    }
+    pre { line-height: 1.9; font-size: clamp(13px, 1.13vw, 15px); padding: 22px 0; }
+    .source-line {
+      display: block;
+      padding: 0 12px 0 49px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      position: relative;
+    }
+    .source-line::before {
+      content: attr(data-line);
+      color: #a4bfb8;
+      position: absolute;
+      left: 21px;
+      user-select: none;
+    }
+    .active-line { background: #244946; border-left: 3px solid var(--lime); padding-left: 46px; }
+    .active-line::before { left: 18px; }
+    .keyword { color: #97d8fa; }
+    .literal { color: #f5cf9f; }
+    .op { color: #c7f695; }
+    mark { background: #f8d4a0; color: var(--dark); border-radius: 3px; }
+    .table-wrap { margin: 0 21px; border-top: 1px solid #436460; padding-top: 12px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 3px 0; white-space: pre; }
+    th {
+      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      color: #b6cec8;
+    }
+    td { font: 14px/1.55 var(--code); }
+    th:last-child, td:last-child { text-align: right; }
+    td:first-child { color: #f5cf9f; }
+    td:last-child { color: var(--lime); }
+    td.fail { color: #ffb79b; font-weight: 700; }
+    .review {
+      display: flex;
+      flex-direction: column;
+      padding: 6px 12px 4px 0;
+      min-width: 0;
+    }
+    .review-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 550;
+    }
+    .token {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 7px;
+      font: bold 13px/1.4 var(--code);
+      padding: 5px 9px;
+      background: #e8edf9;
+      color: #354c88;
+    }
+    .token[data-tone="green"] { background: #dff3e1; color: #0c6044; }
+    .token[data-tone="amber"] { background: #ffeddc; color: #8c410e; }
+    .review h2 {
+      margin-top: 15px;
+      margin-bottom: 9px;
+      font-size: clamp(23px, 2.15vw, 31px);
+      font-weight: 650;
+      line-height: 1.13;
+      letter-spacing: -.035em;
+      text-wrap: balance;
+    }
+    .quoted {
+      padding: 0 0 0 13px;
+      border-left: 3px solid #98bb9e;
+      font-size: 16px;
+      line-height: 1.43;
+      color: #2b4742;
+      margin: 4px 0 10px;
+    }
+    .reason { color: var(--muted); font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+    .actions { margin-top: auto; padding-top: 18px; }
+    .outcome {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 550;
+      margin-bottom: 14px;
+    }
+    .action-row { gap: 10px; flex-wrap: wrap; }
+    .next {
+      padding: 12px 18px;
+      font-weight: 650;
+      font-size: 15px;
+      background: var(--strong);
+      color: var(--white);
+      border-radius: 11px;
+      justify-content: center;
+    }
+    .next:hover { background: #004e41; }
+    .keep {
+      color: var(--strong);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 3px 7px;
+      text-decoration: underline;
+      text-underline-offset: .2em;
+    }
+    .jump {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-top: 1px solid var(--line);
+      padding: 13px 0;
+    }
+    .jump strong { color: var(--muted); font-size: 14px; letter-spacing: -.01em; }
+    .jump button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 11px;
+      font-size: 14px;
+      line-height: 1.35;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-weight: 550;
+    }
+    .jump [aria-pressed="true"] { border-color: var(--strong); background: #eef7eb; }
+    .jump svg { color: var(--strong); }
+    .jump [data-goto="lead"] svg { color: #a64e17; }
+    .jump [data-goto="edited"] svg { color: #425f9f; }
+    .notes {
+      margin-top: 25px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px 30px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .notes p { max-width: 720px; text-wrap: pretty; }
+    .notes strong { color: var(--ink); }
+    .command { font-size: 13px; }
+    .command code {
+      display: block;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      user-select: all;
+      padding: 5px 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .command code::before { content: "$ "; color: var(--strong); user-select: none; }
+    @media (max-width: 960px) {
+      .wrap { padding: 0 21px; }
+      .board { padding: 0 16px; }
+      .stage { gap: 20px; padding-bottom: 16px; }
+      .review { padding-right: 0; }
+      .steps { gap: 5px; }
+      .steps button { padding: 6px; gap: 6px; font-size: 13px; }
+      .jump { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .jump strong { grid-column: 1/-1; }
+      .jump button { height: 100%; font-size: 13px; padding: 7px; }
+      .source-line { padding-left: 36px; }
+      .source-line::before { left: 12px; }
+      .active-line { padding-left: 33px; }
+      .active-line::before { left: 9px; }
+      .table-wrap { margin: 0 16px; }
+      .source-head { padding: 12px 16px; }
+    }
+    @media (max-width: 780px) {
+      .wrap { max-width: 640px; }
+      .local { display: none; }
+      header { min-height: 65px; }
+      .hero { gap: 10px 6px; }
+      .hero h1 { grid-column: 1/-1; font-size: clamp(35px, 7.7vw, 47px); }
+      .reset { grid-row: 1; align-self: center; padding: 0 5px; border: 0; }
+      .intro { margin-top: 0; }
+      .stage { grid-template-columns: 1fr; gap: 17px; }
+      .review { padding: 0; }
+      pre { padding: 13px 0; line-height: 1.65; }
+      .source { padding-bottom: 10px; }
+      .source-head { padding: 9px 14px; }
+      .table-wrap { padding-top: 8px; margin: 0 14px; }
+      th, td { padding: 2px 0; }
+      td { font-size: 13px; }
+      .steps { gap: 3px; padding: 11px 0; align-items: stretch; }
+      .steps button {
+        flex: 1;
+        font-size: 12px;
+        padding: 6px 2px;
+        flex-direction: column;
+        text-align: center;
+        justify-content: flex-start;
+        gap: 5px;
+      }
+      .steps button span:first-child { width: 24px; height: 24px; flex-basis: 24px; }
+      .steps i { flex: 0 1 12px; margin-top: 18px; }
+      .review h2 { margin-top: 12px; }
+      .notes { grid-template-columns: 1fr; }
+      .next { flex: 1; }
+    }
+    @media (max-width: 520px) {
+      .wrap { padding: 0 14px; }
+      .brand { gap: 5px; }
+      .brand b { font-size: 21px; }
+      .brand svg { width: 30px; }
+      .brand span { font-size: 11px; }
+      .tools { gap: 8px; }
+      .github { margin-left: 0; font-size: 13px; }
+      .language button { min-width: 37px; }
+      main { padding-top: 12px; }
+      .eyebrow { font-size: 11px; letter-spacing: .04em; }
+      .reset { font-size: 13px; }
+      .hero { row-gap: 6px; }
+      .board { margin-top: 18px; padding: 0 12px; border-radius: 18px; }
+      .source { border-radius: 12px; }
+      .steps { gap: 2px; }
+      .steps i { display: none; }
+      .steps button { font-size: 11px; }
+      pre { font-size: clamp(11.5px, 2.9vw, 13px); }
+      .source-line { padding-left: 28px; padding-right: 8px; }
+      .source-line::before { left: 10px; }
+      .active-line { padding-left: 25px; }
+      .active-line::before { left: 7px; }
+      .review { padding: 0 3px; }
+      .quoted { font-size: 15px; }
+      .jump { grid-template-columns: 1fr; gap: 6px; }
+      .jump button { justify-content: flex-start; font-size: 14px; padding: 8px 12px; }
+      .jump strong { margin-bottom: 3px; }
+      .notes { margin-top: 18px; }
+      .next { font-size: 14px; padding: 11px 12px; }
+    }
+    @media (max-width: 360px) {
+      .brand span { display: none; }
+      .github svg { display: none; }
+      .steps button { font-size: 10.5px; }
+    }
+    @media (forced-colors: active) {
+      button, .token, .version { border: 1px solid ButtonText; }
+      [aria-pressed=true], [aria-current] { outline: 2px solid Highlight; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="row spread">
+      <div class="row brand">
+        <svg width="37" height="37" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect width="40" height="40" rx="12" fill="#006755"/>
+          <path d="M10 10h4c7 0 6 20 13 20h3M10 30h4c7 0 6-20 13-20h3" stroke="#d1f6a0" stroke-width="2.7" stroke-linecap="round"/>
+          <g fill="#fff"><circle cx="10" cy="10" r="3.1"/><circle cx="10" cy="30" r="3.1"/><circle cx="30" cy="10" r="3.1"/><circle cx="30" cy="30" r="3.1"/></g>
+        </svg>
+        <b>Pareja</b><span>MCP</span>
+        <div class="local" data-t="header">Review walkthrough</div>
+      </div>
+      <div class="row tools">
+        <div class="language" id="languages" role="group" aria-label="Language">
+          <button type="button" lang="en" aria-label="English" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" lang="es" aria-label="Español" data-lang="es" aria-pressed="false">ES</button>
+        </div>
+        <a class="github" id="github" href="https://github.com/peperoni437/pareja-mcp" target="_blank" rel="noopener noreferrer">
+          GitHub
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+        </a>
+      </div>
+    </header>
+    <main>
+      <div class="hero">
+        <p class="eyebrow" data-t="local">Offline simulation</p>
+        <h1 data-t="title">Which version got approved?</h1>
+        <button type="button" class="reset row" id="reset">
+          <svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1.8 7M3 3v5h5"/></svg>
+          <span data-t="reset">Start over</span>
+        </button>
+        <p class="intro"><code>PREVIEW='false'</code> <span data-t="intro">should turn preview off. It turns on instead. Walk through the review and compare three endings.</span></p>
+      </div>
+      <noscript><p>Enable JavaScript for the offline example. <span lang="es">Activa JavaScript para ver el ejemplo sin conexión.</span></p></noscript>
+      <section id="board" class="board" aria-label="Interactive example" hidden>
+        <nav class="steps" aria-label="Review steps" id="steps">
+          <button type="button" data-goto="blind"><span>1</span><span data-t="step1"></span></button>
+          <i aria-hidden="true"></i>
+          <button type="button" data-goto="critique"><span>2</span><span data-t="step2"></span></button>
+          <i aria-hidden="true"></i>
+          <button type="button" data-goto="approved" id="step3"><span>3</span><span id="label3"></span></button>
+          <i aria-hidden="true" id="connector"></i>
+          <button type="button" data-goto="edited" id="step4"><span>4</span><span data-t="step4"></span></button>
+        </nav>
+        <div class="stage">
+          <div class="source">
+            <div class="source-head row spread">
+              <span class="row">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#c8e8d7" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h7l5 5v11H4zM11 2v5h5M7 11h6M7 14h4"/></svg>
+                preview.py
+              </span>
+              <span id="version" class="version"></span>
+            </div>
+            <pre><code><span class="source-line" data-line="1"><span class="keyword">import</span> os</span><span class="source-line" data-line="2"> </span><span class="source-line" data-line="3">raw = os.<span class="op">getenv</span>(<span class="literal">'PREVIEW'</span>, <span class="literal">'false'</span>)</span><span class="source-line active-line" data-line="4">enabled = <span id="v1"><span class="op">bool</span>(raw)</span><span hidden id="v2">raw.<span class="op">strip</span>().<span class="op">lower</span>() == <span class="literal">"true"</span></span><span hidden id="v3">raw.<span class="op">strip</span>().<mark>casefold</mark>() == <span class="literal">"true"</span></span></span></code></pre>
+            <div class="table-wrap">
+              <table>
+                <caption class="sr-only" data-t="tests"></caption>
+                <thead><tr><th scope="col">PREVIEW</th><th scope="col" data-t="expected"></th><th scope="col" data-t="actual"></th></tr></thead>
+                <tbody>
+                  <tr><td>'false'</td><td>False</td><td id="case0"></td></tr>
+                  <tr><td>'true'</td><td>True</td><td id="case1"></td></tr>
+                  <tr><td id="padded">' TRUE '</td><td>True</td><td id="case2"></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <article class="review">
+            <div class="review-meta"><code id="event" class="token"></code><span id="seen"></span></div>
+            <h2 id="heading" tabindex="-1"></h2>
+            <blockquote class="quoted" id="quote"></blockquote>
+            <p class="reason" id="reason"></p>
+            <div class="actions">
+              <div class="outcome row spread"><span id="closing"></span><code id="outcome" lang="en" class="token"></code></div>
+              <div class="row action-row">
+                <button type="button" id="next" class="row next">
+                  <span id="next-label"></span>
+                  <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
+                </button>
+                <button type="button" class="keep" data-goto="lead" data-t="keep" id="keep" hidden></button>
+              </div>
+            </div>
+          </article>
+        </div>
+        <nav class="jump" id="endings" aria-label="Compare endings">
+          <strong data-t="endings"></strong>
+          <button type="button" data-goto="approved">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="m6 10 3 3 5-6"/></svg>
+            <span data-t="agree"></span>
+          </button>
+          <button type="button" data-goto="lead">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 5h14l-3-3m5 13H4l3 3M5 5v5m10 5v-5"/></svg>
+            <span data-t="disagree"></span>
+          </button>
+          <button type="button" data-goto="edited">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 13 10-10 4 4L7 17l-5 1zM10 6l4 4"/></svg>
+            <span data-t="edit"></span>
+          </button>
+        </nav>
+        <p class="sr-only" role="status" id="announce" aria-live="polite" aria-atomic="true"></p>
+      </section>
+      <aside class="notes">
+        <p><strong data-t="notesTitle">About this example.</strong> <span data-t="notes">Pareja grew out of a two-assistant review workflow. This page replays a scripted example locally. It runs no Python, calls no model and saves no data.</span></p>
+        <div class="command"><span data-t="terminal">Run the demo after installation</span><code id="terminal-command">python -m pareja demo</code></div>
+      </aside>
+    </main>
+  </div>
+  <script>
+    "use strict";
+    const copy = {
+      en: {
+        header: "Review walkthrough", language: "Language", local: "Offline simulation",
+        source: "Source code on GitHub (opens in a new tab)", noReview: "No review",
+        pass: "Pass", fail: "Fail", padded: "Uppercase TRUE with one space on each side",
+        announcement: {
+          blind: "The reviewer proposed an alternative without seeing version 1. Closing now would skip review.",
+          critique: "Version 1 fails the first test. The reviewer requests a change. Closing now would leave an objection open.",
+          approved: "Version 2 passes all three tests. The reviewer approved it. Closing records agreement.",
+          lead: "The lead kept version 1 only as a regression example. The objection remains open.",
+          edited: "Version 3 passes all three tests. Only version 2 was approved. This edit is unreviewed."
+        },
+        title: "Which version got approved?", reset: "Start over",
+        intro: "should turn preview off. It turns on instead. Walk through the review and compare three endings.",
+        board: "Interactive example", steps: "Review steps", step1: "Blind proposal",
+        step2: "Critique", step3: "Approval", stepLead: "Lead decides", step4: "New edit",
+        tests: "Expected and simulated values for this version", expected: "Expected", actual: "Result",
+        pending: "If closed now", closed: "Outcome at close", keep: "Keep v1",
+        endings: "Compare endings", agree: "Approve the fix", disagree: "Keep the original", edit: "Edit after approval",
+        notesTitle: "About this example.",
+        notes: "Pareja grew out of a two-assistant review workflow. This page replays a scripted example locally. It runs no Python, calls no model and saves no data.",
+        terminal: "Run the demo after installation",
+        blind: {
+          seen: "Reviewer saw only the brief", heading: "An idea before a review",
+          quote: "“I’d trim spaces, ignore case and enable preview only for the word ‘true’.”",
+          reason: "You can accept this idea. The reviewer still hasn’t seen your code, so the draft has no approval.",
+          action: "Show v1 to the reviewer"
+        },
+        critique: {
+          seen: "Reviewer examined v1", heading: "The string isn’t empty",
+          quote: "“In Python, bool('false') returns True. Every non-empty string passes that check.”",
+          reason: "The reviewer asks for a direct comparison. Fix the condition and request a new review, or keep v1 with the objection on record.",
+          action: "Fix and review v2"
+        },
+        approved: {
+          seen: "Reviewer examined v2", heading: "The fix has explicit approval",
+          quote: "“I checked v2. It handles ‘false’ correctly, trims spaces and ignores case. I approve this version.”",
+          reason: "Closing on this exact draft records agreement. What if the lead changes one method after approval, before closing?",
+          action: "Try a last edit"
+        },
+        lead: {
+          seen: "Reviewer objected to v1", heading: "The lead keeps v1",
+          quote: "“Keep v1 as a regression example. Don’t deploy it.”",
+          reason: "The lead defers the fix to capture the failing case in a test. The objection remains on record when the lead closes the review.",
+          action: "Try the reviewed fix"
+        },
+        edited: {
+          seen: "Last approval covered v2", heading: "The approval stays with v2",
+          quote: "“I replaced lower() with casefold() after the review.”",
+          reason: "All three examples still pass. The reviewer never saw v3. To claim agreement, ask them to review the edited code.",
+          action: "Compare with approved v2"
+        }
+      },
+      es: {
+        header: "Revisión paso a paso", language: "Idioma", local: "Simulación sin conexión",
+        source: "Código en GitHub (se abre en otra pestaña)", noReview: "Sin revisión",
+        pass: "Correcto", fail: "Fallo", padded: "TRUE en mayúsculas con un espacio a cada lado",
+        announcement: {
+          blind: "El revisor propuso una alternativa sin ver la versión uno. Si cierras ahora, queda sin revisar.",
+          critique: "La versión uno falla la primera prueba. El revisor pide un cambio. Si cierras ahora, quedará pendiente una objeción.",
+          approved: "La versión dos supera las tres pruebas. El revisor la aprobó. Al cerrar se registra el acuerdo.",
+          lead: "Se conserva la versión uno solo para reproducir el fallo. La objeción sigue abierta.",
+          edited: "La versión tres supera las tres pruebas. Solo se aprobó la versión dos. Este último cambio está sin revisar."
+        },
+        title: "¿Qué versión se aprobó?", reset: "Reiniciar",
+        intro: "debería desactivar la vista previa, pero la activa. Sigue los pasos para comparar tres desenlaces.",
+        board: "Ejemplo interactivo", steps: "Pasos de la revisión", step1: "Propuesta a ciegas",
+        step2: "Crítica", step3: "Aprobación", stepLead: "Decisión", step4: "Cambio",
+        tests: "Valores esperados y simulados para esta versión", expected: "Esperado", actual: "Resultado",
+        pending: "Si cierras ahora", closed: "Resultado al cerrar", keep: "Mantener v1",
+        endings: "Compara los desenlaces", agree: "Aprobar la corrección", disagree: "Mantener el original", edit: "Editar tras la aprobación",
+        notesTitle: "Sobre el ejemplo.",
+        notes: "Pareja nació de un proceso de revisión entre dos asistentes. Esta página reproduce un caso preparado y funciona sin conexión. No ejecuta Python, no llama a modelos ni guarda datos.",
+        terminal: "Tras instalar Pareja, prueba la demo",
+        blind: {
+          seen: "El revisor solo vio el encargo", heading: "Una idea antes de revisar",
+          quote: "«Quitaría los espacios de los extremos y pasaría el texto a minúsculas. Solo activaría la vista previa si pone “true”».",
+          reason: "Puedes aceptar esa idea. El revisor aún no ha visto tu código, así que el borrador sigue pendiente de aprobación.",
+          action: "Mostrar v1 al revisor"
+        },
+        critique: {
+          seen: "El revisor examinó v1", heading: "La cadena no está vacía",
+          quote: "«En Python, bool('false') devuelve True. Cualquier cadena no vacía se interpreta como verdadera».",
+          reason: "El revisor pide comparar el texto directamente. Puedes corregirlo y pedir otra revisión o mantener v1 dejando constancia de la objeción.",
+          action: "Corregir y revisar v2"
+        },
+        approved: {
+          seen: "El revisor examinó v2", heading: "El revisor aprueba el cambio",
+          quote: "«He revisado v2. Interpreta bien “false”, quita los espacios de los extremos e ignora las mayúsculas. Apruebo esta versión».",
+          reason: "Si cierras con ese código exacto, queda registrado el acuerdo. ¿Y si cambias un método después de la aprobación y antes del cierre?",
+          action: "Probar un último cambio"
+        },
+        lead: {
+          seen: "El revisor pidió cambios en v1", heading: "Se mantiene v1",
+          quote: "«Guardemos v1 como caso de prueba para reproducir el fallo. No la pasemos a producción».",
+          reason: "La persona responsable aplaza la corrección para documentar el error en una prueba. La objeción queda registrada al cerrar la revisión.",
+          action: "Probar la corrección revisada"
+        },
+        edited: {
+          seen: "La última aprobación fue para v2", heading: "La aprobación solo cubre v2",
+          quote: "«He cambiado lower() por casefold() después de la revisión».",
+          reason: "Las tres pruebas siguen dando el resultado esperado. El revisor aún no ha visto v3. Pídele que revise esta versión para confirmar el acuerdo.",
+          action: "Comparar con la v2 aprobada"
+        }
+      }
+    };
+    const states = {
+      blind:    { step: 1, version: 1, event: "alternative", outcome: "unreviewed", next: "critique" },
+      critique: { step: 2, version: 1, event: "changes", outcome: "lead_decision", next: "approved" },
+      approved: { step: 3, version: 2, event: "approve", outcome: "agreed", next: "edited" },
+      lead:     { step: 3, version: 1, event: "changes", outcome: "lead_decision", next: "approved" },
+      edited:   { step: 4, version: 3, event: null, outcome: "unreviewed", next: "approved" }
+    };
+    const tones = { agreed: "green", approve: "green", changes: "amber", lead_decision: "amber" };
+    const byId = id => document.getElementById(id);
+    const all = selector => document.querySelectorAll(selector);
+    let lang = navigator.language.toLowerCase().startsWith("es") ? "es" : "en";
+    let stage = "blind";
+
+    function badge(id, label) {
+      const node = byId(id);
+      node.textContent = label;
+      node.dataset.tone = tones[label] || "blue";
+    }
+
+    function show(key, reposition = true) {
+      stage = key;
+      const state = states[stage];
+      const dictionary = copy[lang];
+      const page = dictionary[stage];
+      const lead = stage === "lead";
+      const ending = stage === "lead" || stage === "edited" ? " --ending " + state.outcome : "";
+      byId("terminal-command").textContent = "python -m pareja demo" + ending;
+      byId("version").textContent = "v" + state.version;
+      for (let i = 1; i <= 3; i++) byId("v" + i).hidden = i !== state.version;
+      // Only these three ASCII inputs are illustrated. No code is evaluated.
+      ["false", "true", " TRUE "].forEach((raw, index) => {
+        const enabled = state.version === 1 ? Boolean(raw) : raw.trim().toLowerCase() === "true";
+        const expected = index !== 0;
+        const cell = byId("case" + index);
+        cell.classList.toggle("fail", enabled !== expected);
+        const result = enabled ? "True" : "False";
+        cell.textContent = (enabled === expected ? "✓ " : "✕ ") + result;
+        cell.setAttribute("aria-label", result + ". " + (enabled === expected ? dictionary.pass : dictionary.fail));
+      });
+      byId("label3").textContent = lead ? dictionary.stepLead : dictionary.step3;
+      byId("step3").dataset.goto = lead ? "lead" : "approved";
+      byId("step4").hidden = lead;
+      byId("connector").hidden = lead;
+      all(".steps button").forEach((node, index) => {
+        if (index + 1 === state.step) node.setAttribute("aria-current", "step");
+        else node.removeAttribute("aria-current");
+        node.classList.toggle("done", index + 1 < state.step);
+      });
+      all(".jump button").forEach(node => {
+        node.setAttribute("aria-pressed", String(node.dataset.goto === stage));
+      });
+      badge("event", state.event || dictionary.noReview);
+      byId("event").lang = state.event ? "en" : lang;
+      badge("outcome", state.outcome);
+      for (const id of ["seen", "heading", "quote", "reason"]) byId(id).textContent = page[id];
+      byId("closing").textContent = state.step < 3 ? dictionary.pending : dictionary.closed;
+      byId("next-label").textContent = page.action;
+      if (stage !== "critique" && document.activeElement === byId("keep")) {
+        byId("next").focus({preventScroll: true});
+      }
+      byId("keep").hidden = stage !== "critique";
+      byId("board").hidden = false;
+      byId("announce").textContent = dictionary.announcement[stage];
+      if (reposition && byId("board").getBoundingClientRect().top < -10) {
+        byId("heading").focus({preventScroll: true});
+        byId("board").scrollIntoView({block: "start"});
+      }
+    }
+
+    function language(code) {
+      lang = code;
+      const dictionary = copy[lang];
+      document.documentElement.lang = lang;
+      document.title = "Pareja MCP · " + dictionary.header;
+      all("[data-t]").forEach(node => { node.textContent = dictionary[node.dataset.t]; });
+      all("[data-lang]").forEach(node => {
+        node.setAttribute("aria-pressed", String(node.dataset.lang === lang));
+      });
+      byId("languages").setAttribute("aria-label", dictionary.language);
+      byId("github").setAttribute("aria-label", dictionary.source);
+      byId("padded").setAttribute("aria-label", dictionary.padded);
+      for (const id of ["board", "steps", "endings"]) {
+        byId(id).setAttribute("aria-label", dictionary[id]);
+      }
+      show(stage, false);
+    }
+
+    all("[data-lang]").forEach(node => {
+      node.addEventListener("click", () => language(node.dataset.lang));
+    });
+    all("[data-goto]").forEach(node => {
+      node.addEventListener("click", () => show(node.dataset.goto));
+    });
+    byId("next").addEventListener("click", () => show(states[stage].next));
+    byId("reset").addEventListener("click", () => show("blind"));
+    language(lang);
+  </script>
+</body>
+</html>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9DyY1qTS/5L+lHI5fGdBRHnNfkHoxekknU7FxtEkh5U='; style-src 'sha256-9BjoH0ieJOhYhDU8xHA28bLfwciNnOsZNiyrP+yYb8k='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="An offline Pareja MCP walkthrough. Compare a blind proposal, a decision with an open objection and approval of one exact revision.">
   <link rel="icon" href="data:,">
   <title>Pareja MCP · Review walkthrough</title>
@@ -493,6 +493,10 @@
     .download-links a { display: inline-flex; align-items: center; min-height: 38px; color: var(--strong); font-size: 14px; text-underline-offset: .21em; }
     @media (max-width: 760px) { .download-block { grid-template-columns: minmax(0, 1fr); } }
     @media (forced-colors: active) { .get-app { border: 1px solid ButtonText; } }
+    .author { margin: 20px 0 44px; }
+    .author p { max-width: 76ch; }
+    .author .get-app { background: transparent; color: var(--strong); box-shadow: inset 0 0 0 1.5px currentColor; }
+    .author .get-app:hover { background: var(--lime); }
   </style>
 </head>
 <body>
@@ -619,12 +623,32 @@
           <a href="https://github.com/peperoni437/pareja-mcp/blob/v0.1.0/LICENSE">MIT</a>
         </nav>
       </section>
+
+      <section id="author" class="download-block author" aria-labelledby="author-title">
+        <div>
+          <h2 id="author-title" data-t="authorTitle">Use Pareja in a Claude Code session</h2>
+          <p data-t="authorDesc">On macOS or Linux, the same ZIP is a local command line and a temporary plugin for the author. Start a private journal first. Keep the reviewer in a separate session without the plugin.</p>
+          <p data-t="authorPrivacy">The journal stays on disk in plain text. Claude Code can send tool data to its provider and use your quota.</p>
+        </div>
+        <a class="get-app" href="downloads/author/pareja-author-0.1.0.zip" download="pareja-author-0.1.0.zip">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+          <span data-t="authorAction">Author ZIP · 107 KiB</span>
+        </a>
+        <nav class="download-links" aria-labelledby="author-title">
+          <a data-t="authorGuide" href="https://github.com/peperoni437/pareja-mcp/tree/main/clients/claude-code">Setup and source</a>
+          <a href="downloads/author/SHA256SUMS">SHA-256</a>
+        </nav>
+      </section>
     </main>
   </div>
   <script>
     "use strict";
     const copy = {
       en: {
+        authorTitle: "Use Pareja in a Claude Code session",
+        authorDesc: "On macOS or Linux, the same ZIP is a local command line and a temporary plugin for the author. Start a private journal first. Keep the reviewer in a separate session without the plugin.",
+        authorPrivacy: "The journal stays on disk in plain text. Claude Code can send tool data to its provider and use your quota.",
+        authorAction: "Author ZIP · 107 KiB", authorGuide: "Setup and source",
         downloadTitle: "Try Pareja MCP 0.1.0", downloadAction: "Download .pyz · 95 KiB",
         downloadIntro: "Download the portable app and run it with Python 3.10 or later from the same folder.",
         downloadGuide: "Setup guide", sourceTar: "Source archive", srcNote: "Browse source",
@@ -680,6 +704,10 @@
         }
       },
       es: {
+        authorTitle: "Usa Pareja en una sesión de Claude Code",
+        authorDesc: "En macOS o Linux, el mismo ZIP sirve como herramienta de terminal y como complemento temporal para el autor. Crea primero un diario privado. El revisor debe usar otra sesión sin el complemento.",
+        authorPrivacy: "El diario se guarda en disco sin cifrar. Claude Code puede enviar datos al proveedor y consumir cuota.",
+        authorAction: "ZIP de autor · 107 KiB", authorGuide: "Configuración y código",
         downloadTitle: "Prueba Pareja MCP 0.1.0", downloadAction: "Descargar .pyz · 95 KiB",
         downloadIntro: "Descarga la aplicación portátil. En esa misma carpeta, ejecuta este comando con Python 3.10 o posterior.",
         downloadGuide: "Guía de uso", sourceTar: "Código fuente", srcNote: "Ver en GitHub",

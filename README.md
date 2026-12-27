@@ -1,6 +1,6 @@
 # Pareja MCP
 
-[Español](README.es.md)
+[Español](README.es.md) · [Try the interactive demo](https://peperoni437.github.io/pareja-mcp/) · [Optional Claude Code plugin for authors](clients/claude-code/README.md)
 
 **Did the reviewer approve the file you’re about to ship?**
 

@@ -2,6 +2,8 @@
 
 [English](README.md) · [Guía de terminal](docs/cli.md) · [Servidor MCP](docs/mcp.md) · [Licencia MIT](LICENSE)
 
+[Probar la demo interactiva](https://peperoni437.github.io/pareja-mcp/) · [Plugin opcional de Claude Code para el autor](clients/claude-code/README.md)
+
 **¿El archivo que vas a publicar es el que revisaron?** Pareja guarda cada versión, la segunda opinión que recibió, tu respuesta a las objeciones y la decisión final. Permite comprobar si cambió un solo byte después de la aprobación.
 
 Nació al trabajar con dos asistentes en conversaciones separadas. Puedes pedir una revisión a una persona, a otro asistente o a un modelo local de Ollama. En una primera ronda a ciegas, el revisor recibe la tarea y propone su propia solución antes de ver la tuya.
